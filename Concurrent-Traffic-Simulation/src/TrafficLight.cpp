@@ -40,10 +40,11 @@ TrafficLightPhase TrafficLight::getCurrentPhase()
 {
     return _currentPhase;
 }
-
+*/
 void TrafficLight::simulate()
 {
     // FP.2b : Finally, the private method „cycleThroughPhases“ should be started in a thread when the public method „simulate“ is called. To do this, use the thread queue in the base class. 
+    threads.emplace_back(std::thread(&TrafficLight::cycleThroughPhases, this));
 }
 
 // virtual function which is executed in a thread
@@ -53,6 +54,38 @@ void TrafficLight::cycleThroughPhases()
     // and toggles the current phase of the traffic light between red and green and sends an update method 
     // to the message queue using move semantics. The cycle duration should be a random value between 4 and 6 seconds. 
     // Also, the while-loop should use std::this_thread::sleep_for to wait 1ms between two cycles. 
+    
+    std::random_device rd;
+    std::mt19937 mt(rd()); // mt => "mersenne twister"
+    // distribution object over [4000, 6000] (iow btw 4 & 6 seconds), type is double
+    std::uniform_real_distribution<double> dist(4000, 6000);
+    long cycleTime = dist(mt);
+
+    auto t_0 = std::chrono::steady_clock::now();
+
+    while (true) {
+      // steady_clock allows time differences to remain correct if system time
+      // changes between measurements
+      auto t_now = std::chrono::steady_clock::now();
+      auto t_diff = t_now - t_0;
+      auto t_delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(t_diff).count();
+
+      if (t_delta_ms >= cycleTime) {
+
+	// red -> green -> red ->...
+	if (_currentPhase == TrafficLightPhase::kGreen)
+	  _currentPhase = TrafficLightPhase::kRed;
+	else if (_currentPhase == TrafficLightPhase::kRed)
+	  _currentPhase = TrafficLightPhase::kGreen;
+
+	// Send update method to the message queue using move semantics
+	//_messageQueue.send(std::move(_currentPhase));
+
+	t_0 = std::chrono::steady_clock::now(); // reset t0 to now
+	cycleTime = dist(mt);                   // get new rand# btwn 4 & 6 secs
+      }
+
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
 }
 
-*/

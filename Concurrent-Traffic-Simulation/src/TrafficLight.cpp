@@ -12,14 +12,17 @@ T MessageQueue<T>::receive()
     // to wait for and receive new messages and pull them from the queue using move semantics. 
     // The received object should then be returned by the receive function. 
 }
-
+*/
 template <typename T>
 void MessageQueue<T>::send(T &&msg)
 {
     // FP.4a : The method send should use the mechanisms std::lock_guard<std::mutex> 
     // as well as _condition.notify_one() to add a new message to the queue and afterwards send a notification.
+    // push & notify under lock, released on scope exit
+    std::lock_guard<std::mutex> uLock(_mutex);
+    _queue.push_back(std::move(msg));
+    _cond.notify_one(); // wake only 1 waiter, if a waiter exists
 }
-*/
 
 /* Implementation of class "TrafficLight" */
 
@@ -79,7 +82,8 @@ void TrafficLight::cycleThroughPhases()
 	  _currentPhase = TrafficLightPhase::kGreen;
 
 	// Send update method to the message queue using move semantics
-	//_messageQueue.send(std::move(_currentPhase));
+	// move semantics drives && decl in send method
+	_queue.send(std::move(_currentPhase));
 
 	t_0 = std::chrono::steady_clock::now(); // reset t0 to now
 	cycleTime = dist(mt);                   // get new rand# btwn 4 & 6 secs

@@ -19,6 +19,7 @@ template <class T>
 class MessageQueue
 {
 public:
+    void send(T &&);
 
 private:
     std::mutex _mutex;
@@ -60,6 +61,7 @@ private:
     std::condition_variable _condition;
     std::mutex _mutex;
     TrafficLightPhase _currentPhase;
+    MessageQueue<TrafficLightPhase> _queue;
 };
 
 #endif

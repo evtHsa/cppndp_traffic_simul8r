@@ -20,6 +20,7 @@ class MessageQueue
 {
 public:
     void send(T &&);
+    T receive();
 
 private:
     std::mutex _mutex;
@@ -42,7 +43,8 @@ class TrafficLight : public TrafficObject
 {
 public:
     // constructor / desctructor
-    TrafficLight(){};
+    TrafficLight();
+    TrafficLightPhase getCurrentPhase();
 
     // getters / setters
 

@@ -26,7 +26,7 @@ void MessageQueue<T>::send(T &&msg)
 /* 
 TrafficLight::TrafficLight()
 {
-    _currentPhase = TrafficLightPhase::red;
+    _currentPhase = TrafficLightPhase::kRed;
 }
 
 void TrafficLight::waitForGreen()
